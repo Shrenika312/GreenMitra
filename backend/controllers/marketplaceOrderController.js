@@ -1055,6 +1055,189 @@ exports.createOrder = asyncHandler(
 );
 
 // ===========================================================================
+// CHECKOUT - Create orders from cart items
+// ===========================================================================
+
+exports.checkout = asyncHandler(async (req, res) => {
+  const userId = req.userId;
+  const {
+    items,
+    customer_name,
+    customer_phone,
+    customer_email,
+    delivery_address,
+    payment_method = "pending",
+  } = req.body;
+
+  if (!items || !Array.isArray(items) || items.length === 0) {
+    return sendError(res, "Items are required", 400);
+  }
+
+  const createdOrders = [];
+
+  for (const item of items) {
+    const { plant_id, quantity = 1 } = item;
+
+    if (!plant_id) {
+      return sendError(res, "plant_id is required for each item", 400);
+    }
+
+    const qty = Number(quantity);
+    if (!Number.isInteger(qty) || qty <= 0) {
+      return sendError(res, "Quantity must be a positive integer", 400);
+    }
+
+    // Fetch plant
+    const [plantRows] = await db.promise().query(
+      `SELECT p.*, v.name AS vendor_name, v.id AS v_id, v.phone AS vendor_phone, v.email AS vendor_email
+       FROM plants p
+       LEFT JOIN users v ON v.id = p.vendor_id
+       WHERE p.id = ? LIMIT 1`,
+      [plant_id]
+    );
+
+    if (!plantRows.length) {
+      return sendError(res, "Plant not found", 404);
+    }
+
+    const plant = plantRows[0];
+
+    if (plant.status !== "approved") {
+      return sendError(res, "This plant is not available for purchase", 400);
+    }
+
+    if (!plant.vendor_id) {
+      return sendError(res, "This plant is not available from a vendor yet", 400);
+    }
+
+    if (Number(plant.stock_quantity) <= 0) {
+      return sendError(res, "This plant is currently out of stock", 400);
+    }
+
+    if (qty > Number(plant.stock_quantity)) {
+      return sendError(res, `Only ${plant.stock_quantity} unit(s) available in stock`, 400);
+    }
+
+    const unitPrice = Number(plant.price || 0);
+    const totalAmount = unitPrice * qty;
+
+    // Fetch user
+    const [userRows] = await db.promise().query(
+      `SELECT name, email, phone, address, city, state, pincode, country FROM users WHERE id = ? LIMIT 1`,
+      [userId]
+    );
+    const user = userRows[0] || {};
+
+    // Resolve delivery address
+    let addressStr = null;
+    if (delivery_address && typeof delivery_address === "object") {
+      addressStr = [
+        delivery_address.house_no,
+        delivery_address.street,
+        delivery_address.landmark,
+        delivery_address.city,
+        delivery_address.state,
+        delivery_address.pincode,
+        delivery_address.country,
+      ]
+        .map((v) => (v == null ? "" : String(v).trim()))
+        .filter(Boolean)
+        .join(", ");
+    } else if (delivery_address && typeof delivery_address === "string") {
+      addressStr = delivery_address.trim();
+    }
+
+    if (!addressStr) {
+      return sendError(res, "A delivery address is required", 400);
+    }
+
+    const resolvedCustomerName =
+      customer_name && String(customer_name).trim()
+        ? String(customer_name).trim()
+        : user.name || null;
+    const resolvedCustomerPhone =
+      customer_phone && String(customer_phone).trim()
+        ? String(customer_phone).trim()
+        : user.phone || null;
+    const resolvedCustomerEmail =
+      customer_email && String(customer_email).trim()
+        ? String(customer_email).trim()
+        : user.email || null;
+
+    const orderRef = `ORD-${Date.now().toString().slice(-9)}-${Math.floor(1000 + Math.random() * 9000)}`;
+
+    const [result] = await db.promise().query(
+      `INSERT INTO orders
+       (order_id, user_id, plant_id, vendor_id, quantity, unit_price, total_amount, delivery_address, order_status, payment_method, payment_status, status, customer_name, customer_phone, customer_email)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'Pending', ?, ?, ?)`,
+      [
+        orderRef,
+        userId,
+        plant.id,
+        plant.vendor_id,
+        qty,
+        unitPrice,
+        totalAmount,
+        addressStr,
+        ORDER_STATUS.PENDING_VENDOR_APPROVAL,
+        payment_method,
+        "Pending",
+        resolvedCustomerName,
+        resolvedCustomerPhone,
+        resolvedCustomerEmail || null,
+      ]
+    );
+
+    const orderId = result.insertId;
+    const full = await fetchOrder(orderId);
+
+    if (!full) {
+      return sendError(res, "Order was created but could not be loaded", 500);
+    }
+
+    // Tracking
+    await logTracking({
+      orderId: full.id,
+      order_id: full.order_id,
+      status: ORDER_STATUS.PENDING_VENDOR_APPROVAL,
+      location: "GreenMitra Fulfillment",
+      notes: `Order placed — ${qty} x ${plant.name || plant.plant_name}. Awaiting vendor approval.`,
+      updated_by: userId,
+    });
+
+    // Vendor notification
+    await createNotification({
+      userId: plant.vendor_id,
+      vendorId: plant.vendor_id,
+      orderId: full.id,
+      type: "new_order",
+      title: "New order request",
+      message: `A new order ${full.order_id} (${qty} x ${plant.name || plant.plant_name}) has been placed. Please review and approve.`,
+    });
+
+    emitNotification(plant.vendor_id, {
+      orderId: full.id,
+      type: "new_order",
+      message: `New order ${full.order_id} awaits your approval.`,
+    });
+
+    createdOrders.push({
+      order_id: full.order_id,
+      id: full.id,
+      ...formatOrderSummary(full),
+    });
+  }
+
+  return sendSuccess(
+    res,
+    "Checkout completed successfully",
+    { orders: createdOrders },
+    201
+  );
+});
+
+
+// ===========================================================================
 // USER: MY ORDERS
 // ===========================================================================
 

@@ -9,7 +9,7 @@ import { getNextStatuses } from "../store/js/store.js";
 protectPage("admin");
 setupBfcacheProtection();
 
-const API_BASE = "/api";
+const API_BASE = "http://localhost:5000/api";
 const orderList = document.getElementById("orderList");
 const token = getToken();
 

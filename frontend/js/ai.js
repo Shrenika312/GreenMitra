@@ -1,4 +1,5 @@
-const API_BASE = "/api";
+const configuredApiBase = document.querySelector('meta[name="api-base-url"]')?.content.trim();
+const API_BASE = (configuredApiBase || `${window.location.origin}/api`).replace(/\/+$/, "");
 const aiForm = document.getElementById("aiForm");
 const resultBlock = document.getElementById("resultBlock");
 const resultContent = document.getElementById("resultContent");
@@ -17,6 +18,17 @@ const escapeHtml = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => 
   '"': "\u0026quot;",
   "'": "\u0026#39;",
 }[char]));
+
+const readResponsePayload = async (response) => {
+  const body = await response.text();
+  if (!body) return {};
+
+  try {
+    return JSON.parse(body);
+  } catch {
+    return { message: body.slice(0, 300) };
+  }
+};
 
 const selectedFiles = [];
 
@@ -160,12 +172,13 @@ aiForm.addEventListener("submit", async (event) => {
       body: formData,
     });
 
-    const payload = await response.json();
+    const payload = await readResponsePayload(response);
     const data = payload.data || payload;
 
     if (!response.ok) {
       resultBlock.style.display = "block";
-      resultContent.innerHTML = `<p class="text-danger">${payload.message || data.message || 'Verification failed.'}</p>`;
+      const message = payload.message || data.message || `Verification failed (HTTP ${response.status}).`;
+      resultContent.innerHTML = `<p class="text-danger">${escapeHtml(message)}</p>`;
       return;
     }
 
@@ -216,7 +229,7 @@ aiForm.addEventListener("submit", async (event) => {
     `;
   } catch (error) {
     resultBlock.style.display = "block";
-    resultContent.innerHTML = `<p class="text-danger">Unable to connect to AI service.</p>`;
+    resultContent.innerHTML = `<p class="text-danger">Unable to connect to AI service. ${escapeHtml(error.message || "")}</p>`;
     console.error(error);
   } finally {
     submitButton.disabled = false;

@@ -10,7 +10,7 @@ protectPage("student");
 setupBfcacheProtection();
 
 const token = getToken();
-const API_BASE = "/api";
+const API_BASE = "http://localhost:5000/api";
 
 const STATUS_LABELS = {
   pending_vendor_approval: "Pending Vendor Approval",

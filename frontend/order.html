@@ -105,7 +105,7 @@ body {
 import { logout, protectPage, setupBfcacheProtection } from './js/auth.js';
 
 document.getElementById("username").innerText = "👤 " + (localStorage.getItem("userName") || "Student");
-const API_BASE = "/api";
+const API_BASE = "http://localhost:5000/api";
 
 // Protect the direct route, then expose logout and guard BFCache restores.
 protectPage("student");

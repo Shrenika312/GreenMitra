@@ -2,7 +2,7 @@ import { defineConfig } from "vite";
 
 // Must match PORT in backend/.env (defaults to the backend's fallback 5000).
 // Override with VITE_BACKEND_URL if you run the backend on a different port.
-const backendTarget = process.env.VITE_BACKEND_URL || "http://localhost:5002";
+const backendTarget = process.env.VITE_BACKEND_URL || "http://localhost:5000";
 
 export default defineConfig({
   server: {
@@ -16,6 +16,11 @@ export default defineConfig({
       "/uploads": {
         target: backendTarget,
         changeOrigin: true,
+      },
+      "/socket.io": {
+        target: backendTarget,
+        changeOrigin: true,
+        ws: true,
       },
     },
   },

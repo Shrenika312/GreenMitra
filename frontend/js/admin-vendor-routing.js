@@ -4,7 +4,7 @@ protectPage();
 setupBfcacheProtection();
 
 const token = getToken();
-const API_BASE = "/api";
+const API_BASE = "http://localhost:5000/api";
 
 const escapeHtml = (value) =>
   String(value ?? "").replace(/[&<>"']/g, (char) => ({
