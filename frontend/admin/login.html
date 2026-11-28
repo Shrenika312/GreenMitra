@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Login | GreenMitra</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+  <style>
+    body { background: linear-gradient(135deg, #e9f7ee 0%, #f8fdf9 100%); min-height: 100vh; }
+    .auth-card { max-width: 420px; margin: 8vh auto; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="card auth-card shadow-lg rounded-4 border-0">
+      <div class="card-body p-5">
+        <div class="text-center mb-4">
+          <div class="logo-circle mx-auto mb-3"><i class="bi bi-shield-lock-fill text-success fs-4"></i></div>
+          <h4 class="fw-bold text-success">Admin Login</h4>
+          <p class="text-muted small">Sign in to the GreenMitra admin panel</p>
+        </div>
+
+        <form id="adminLoginForm">
+          <div class="mb-3">
+            <label class="form-label">Email</label>
+            <input type="email" id="email" class="form-control form-control-lg rounded-3" placeholder="admin@greenmitra.com" required>
+          </div>
+          <div class="mb-4">
+            <label class="form-label">Password</label>
+            <input type="password" id="password" class="form-control form-control-lg rounded-3" placeholder="••••••••" required>
+          </div>
+          <div id="loginMessage" class="mb-3"></div>
+          <button type="submit" class="btn btn-success w-100 py-3 rounded-pill fw-bold">Login</button>
+        </form>
+
+        <p class="text-center text-muted small mt-4 mb-0">
+          <a href="../login.html" class="text-success text-decoration-none">Back to user login</a>
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    const API_BASE = "/api";
+    const adminLoginForm = document.getElementById("adminLoginForm");
+    const loginMessage = document.getElementById("loginMessage");
+
+    adminLoginForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const email = document.getElementById("email").value.trim();
+      const password = document.getElementById("password").value.trim();
+
+      loginMessage.innerHTML = `<div class="alert alert-info py-2 small">Signing in...</div>`;
+
+      try {
+        const res = await fetch(`${API_BASE}/auth/login`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email, password, role: "admin" })
+        });
+        const payload = await res.json();
+        const data = payload.data || payload;
+
+        if (!res.ok) {
+          throw new Error(payload.message || data.message || "Login failed");
+        }
+
+        localStorage.setItem("token", data.token);
+        localStorage.setItem("userId", data.user?.id || "");
+        localStorage.setItem("userName", data.user?.name || email);
+        localStorage.setItem("userRole", "admin");
+        window.location.href = "dashboard.html";
+      } catch (err) {
+        loginMessage.innerHTML = `<div class="alert alert-danger py-2 small">${err.message}</div>`;
+      }
+    });
+  </script>
+</body>
+</html>

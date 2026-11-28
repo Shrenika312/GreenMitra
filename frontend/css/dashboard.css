@@ -1,0 +1,169 @@
+body {
+  margin: 0;
+  font-family: 'Poppins', sans-serif;
+  background: linear-gradient(135deg, #f5f7f5, #e8ebe8);
+  color: #1a1a1a;
+}
+
+/* Sidebar */
+.sidebar {
+  width: 240px;
+  height: 100vh;
+  position: fixed;
+  background: linear-gradient(180deg, #0d2818 0%, #1a472a 100%);
+  padding: 20px;
+  box-shadow: 4px 0 15px rgba(0, 0, 0, 0.3);
+  z-index: 1000;
+}
+
+.sidebar h2 {
+  text-align: center;
+  color: #ffffff;
+  font-weight: 700;
+  padding-bottom: 15px;
+  border-bottom: 2px solid #4caf50;
+  margin-bottom: 25px;
+  text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+.sidebar a {
+  display: block;
+  padding: 14px 18px;
+  margin: 8px 0;
+  text-decoration: none;
+  color: #e8f5e9;
+  border-radius: 10px;
+  transition: all 0.3s ease;
+  font-weight: 500;
+  border-left: 3px solid transparent;
+}
+
+.sidebar a:hover {
+  background: linear-gradient(90deg, #2e7d32, #4caf50);
+  color: #ffffff;
+  border-left: 3px solid #ffffff;
+  transform: translateX(5px);
+  box-shadow: 0 4px 12px rgba(76, 175, 80, 0.4);
+}
+
+.sidebar a.active {
+  background: linear-gradient(90deg, #2e7d32, #4caf50);
+  color: #ffffff;
+  border-left: 3px solid #ffffff;
+  box-shadow: 0 4px 12px rgba(76, 175, 80, 0.4);
+}
+
+/* Main */
+.main {
+  margin-left: 260px;
+  padding: 30px;
+}
+
+.main h1 {
+  color: #1a472a;
+  font-weight: 700;
+  margin-bottom: 10px;
+  font-size: 2.2rem;
+}
+
+.main .text-muted {
+  color: #5a5a5a !important;
+  margin-bottom: 25px;
+  font-size: 0.95rem;
+}
+
+/* Cards */
+.cards {
+  display: flex;
+  gap: 20px;
+  margin-bottom: 30px;
+  flex-wrap: wrap;
+}
+
+.card {
+  flex: 1 1 180px;
+  padding: 25px 20px;
+  border-radius: 18px;
+  background: linear-gradient(135deg, #2e7d32, #1b5e20);
+  text-align: center;
+  color: #ffffff;
+  box-shadow: 0 8px 20px rgba(27, 94, 32, 0.35);
+  transition: all 0.3s ease;
+  border: 2px solid rgba(255, 255, 255, 0.1);
+  min-width: 180px;
+}
+
+.card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 12px 28px rgba(27, 94, 32, 0.5);
+}
+
+.card h2 {
+  font-size: 2.2rem;
+  margin: 12px 0 8px;
+  font-weight: 700;
+  text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+.card p {
+  margin: 0;
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+.card i {
+  font-size: 2rem;
+  opacity: 0.95;
+  filter: drop-shadow(2px 2px 4px rgba(0, 0, 0, 0.3));
+}
+
+/* Chart Boxes */
+.chart-box {
+  background: #ffffff;
+  border-radius: 18px;
+  padding: 25px;
+  height: 100%;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.1);
+  border: 1px solid #e0e0e0;
+  transition: all 0.3s ease;
+}
+
+.chart-box:hover {
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+}
+
+.chart-box h5 {
+  color: #1a472a;
+  font-weight: 700;
+  margin-bottom: 20px;
+  font-size: 1.1rem;
+  border-bottom: 2px solid #4caf50;
+  padding-bottom: 10px;
+  display: inline-block;
+}
+
+.chart-box canvas {
+  max-height: 300px;
+}
+
+/* Stat Card Icon Colors */
+.text-success {
+  color: #4caf50 !important;
+}
+
+.text-info {
+  color: #81c784 !important;
+}
+
+.text-warning {
+  color: #ffc107 !important;
+}
+
+.text-secondary {
+  color: #b0bec5 !important;
+}
+
+.text-primary {
+  color: #66bb6a !important;
+}

@@ -1,0 +1,5 @@
+◇ injected env (11) from .env // tip: ⌁ auth for agents [www.vestauth.com]
+◇ injected env (0) from .env // tip: ⌘ enable debugging { debug: true }
+[socket.io] real-time service initialized
+Server running on port 5000
+MySQL Connected Successfully

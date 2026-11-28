@@ -1,0 +1,37 @@
+◇ injected env (7) from .env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+◇ injected env (0) from .env // tip: ◈ secrets for agents [www.dotenvx.com]
+[socket.io] real-time service initialized
+Server running on port 5000
+MySQL Connected Successfully
+Database initialized successfully
+[0mGET /api/orders/my-orders [33m401[0m 20.852 ms - 42[0m
+[0mGET /api/orders/my-orders [33m404[0m 17.260 ms - 45[0m
+[0mGET /api/orders/my-orders [33m404[0m 5.077 ms - 45[0m
+[0mGET /api/orders/my-orders [33m401[0m 0.931 ms - 42[0m
+[0mGET /api/orders/my-orders [33m404[0m 3.700 ms - 45[0m
+[0mGET /api/orders/my-orders [33m401[0m 0.399 ms - 42[0m
+[0mGET /api/orders/my-orders [33m404[0m 4.664 ms - 45[0m
+[0mGET /api/orders/my-orders [33m404[0m 2.939 ms - 45[0m
+[0mPOST /api/auth/logout [32m200[0m 10.719 ms - 56[0m
+[0mPOST /api/auth/login [32m200[0m 141.304 ms - 410[0m
+[0mGET /api/orders [32m200[0m 15.202 ms - 111537[0m
+[0mGET /api/orders [32m200[0m 8.459 ms - 111537[0m
+[0mGET /api/plants [32m200[0m 10.336 ms - 9385[0m
+[0mGET /api/orders [32m200[0m 8.871 ms - 111537[0m
+[0mGET /api/orders [32m200[0m 5.615 ms - 111537[0m
+[0mGET /api/plants [32m200[0m 7.961 ms - 9385[0m
+[0mGET /api/orders [32m200[0m 8.083 ms - 111537[0m
+[0mGET /api/orders [32m200[0m 4.155 ms - 111537[0m
+[0mGET /api/plants [32m200[0m 6.716 ms - 9385[0m
+[0mGET /api/orders [32m200[0m 8.317 ms - 111537[0m
+[0mGET /api/orders [32m200[0m 5.900 ms - 111537[0m
+[0mGET /api/plants [32m200[0m 6.591 ms - 9385[0m
+[0mGET /api/store/categories [32m200[0m 6.124 ms - 80[0m
+[0mGET /api/store/vendors [32m200[0m 35.628 ms - 257[0m
+[0mGET /api/store/plants?page=1&limit=12&availability=in_stock&sort=newest [32m200[0m 8.401 ms - 7149[0m
+[0mGET /api/store/categories [32m200[0m 4.289 ms - 80[0m
+[0mGET /api/store/vendors [32m200[0m 6.263 ms - 257[0m
+[0mGET /api/store/plants?page=1&limit=12&availability=in_stock&sort=newest [32m200[0m 13.366 ms - 7149[0m
+[0mGET /api/orders/my-orders [33m404[0m 3.903 ms - 45[0m
+[0mGET /api/orders/my-orders [33m404[0m 3.003 ms - 45[0m
+[0mGET /api/orders/my-orders [33m404[0m 3.443 ms - 45[0m

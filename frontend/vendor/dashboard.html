@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vendor Dashboard | GreenMitra</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+  <link rel="stylesheet" href="../css/dashboard.css">
+  <style>
+    .stat-card { flex: 1 1 160px; min-width: 160px; }
+    .stat-card h2 { font-size: 1.8rem; margin: 0; }
+    .stat-card p { margin: 0; color: rgba(255,255,255,0.7); font-size: 0.8rem; }
+    .stat-card i { font-size: 1.3rem; opacity: 0.9; }
+    .panel { background: #ffffff; border-radius: 15px; padding: 20px; height: 100%; box-shadow: 0 6px 18px rgba(0,0,0,0.1); border: 1px solid #e0e0e0; }
+    .panel h5 { margin-bottom: 1rem; color: #1a472a; font-weight: 700; }
+    .form-label { color: #1a1a1a; font-size: 0.9rem; font-weight: 600; }
+    .form-control, .form-select { background: #f8f9fa; border: 2px solid #1a1a1a; color: #1a1a1a; border-radius: 10px; padding: 10px 15px; transition: all 0.3s ease; }
+    .form-control:focus, .form-select:focus { background: #ffffff; border-color: #2e7d32; box-shadow: 0 0 0 4px rgba(46, 125, 50, 0.1); outline: none; }
+    .form-control::placeholder { color: #888; }
+    .table { --bs-table-color: #1a1a1a; --bs-table-bg: #ffffff; }
+    .table thead th { color: #1a472a; font-size: 0.85rem; text-transform: uppercase; font-weight: 700; background: #f5f7f5; border-bottom: 2px solid #1a1a1a; }
+    .table tbody td { color: #1a1a1a; border-bottom: 1px solid #e0e0e0; }
+    .status-badge { font-size: 0.7rem; padding: 0.3em 0.7em; border-radius: 50px; }
+    .status-pending { background: #fff3cd; color: #856404; }
+    .status-approved { background: #d4edda; color: #155724; }
+    .status-rejected { background: #f8d7da; color: #721c24; }
+    .status-processing { background: #d1ecf1; color: #0c5154; }
+    .status-dispatched { background: #e2d9f3; color: #4a148c; }
+    .status-delivered { background: #d4edda; color: #155724; }
+    .status-completed { background: #d4edda; color: #155724; }
+    .status-cancelled { background: #f8d7da; color: #721c24; }
+    .order-status-select { min-width: 130px; }
+  </style>
+</head>
+<body>
+  <div class="sidebar">
+    <h2>Vendor</h2>
+    <a href="dashboard.html" class="active">Dashboard</a>
+    <a href="../trace.html">Track Orders</a>
+    <a href="#" onclick="logout()">Logout</a>
+  </div>
+
+  <div class="main">
+    <h1>Vendor Dashboard</h1>
+    <p class="text-muted">Manage your plants, stock, and traceability events.</p>
+
+    <div class="cards flex-wrap mb-4">
+      <div class="card stat-card"><i class="bi bi-tree text-success"></i><h2 id="totalPlants">0</h2><p>Total Plants</p></div>
+      <div class="card stat-card"><i class="bi bi-hourglass-split text-warning"></i><h2 id="pendingApproval">0</h2><p>Pending Approval</p></div>
+      <div class="card stat-card"><i class="bi bi-bag-check text-primary"></i><h2 id="totalOrders">0</h2><p>Orders</p></div>
+      <div class="card stat-card"><i class="bi bi-currency-rupee text-success"></i><h2 id="totalRevenue">&#8377;0</h2><p>Revenue</p></div>
+      <div class="card stat-card"><i class="bi bi-box-seam text-danger"></i><h2 id="lowStock">0</h2><p>Low Stock</p></div>
+    </div>
+
+    <div class="row g-4 mb-4">
+      <div class="col-lg-6">
+        <div class="panel">
+          <h5><i class="bi bi-plus-circle text-success me-2"></i>Add Plant</h5>
+          <form id="addPlantForm">
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label class="form-label">Plant Name *</label>
+                <input id="name" class="form-control" placeholder="e.g. Tulsi" required>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Scientific Name *</label>
+                <input id="scientific_name" class="form-control" placeholder="e.g. Ocimum tenuiflorum" required>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Category</label>
+                <input id="category" class="form-control" placeholder="Ayurveda">
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Price (&#8377;)</label>
+                <input id="price" type="number" min="0" step="0.01" class="form-control" placeholder="0.00">
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Stock Quantity</label>
+                <input id="stock_quantity" type="number" min="0" class="form-control" placeholder="0">
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Seed Available</label>
+                <select id="seed_available" class="form-select">
+                  <option value="false">No</option>
+                  <option value="true">Yes</option>
+                </select>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Plant Image</label>
+                <input id="plant_image" type="file" class="form-control" accept="image/*">
+                <small class="text-muted">Max size: 10MB. Formats: JPG, PNG, WebP</small>
+              </div>
+              <div class="col-12">
+                <label class="form-label">Medicinal Uses *</label>
+                <textarea id="medicinal_uses" class="form-control" rows="2" required></textarea>
+              </div>
+              <div class="col-12">
+                <h6 class="mt-3 mb-2 text-success"><i class="bi bi-diagram-3 me-1"></i> Plant Parts Information</h6>
+                <small class="text-muted">Add details for each plant part (optional)</small>
+              </div>
+              <div id="plantPartsContainer" class="col-12">
+                <div class="plant-part-entry row g-3 border rounded p-3 mb-3">
+                  <div class="col-md-6">
+                    <label class="form-label">Part Name</label>
+                    <select class="part-name form-select">
+                      <option value="">Select part</option>
+                      <option value="leaves">Leaves</option>
+                      <option value="roots">Roots</option>
+                      <option value="stem">Stem</option>
+                      <option value="seeds">Seeds</option>
+                      <option value="flowers">Flowers</option>
+                      <option value="whole_plant">Whole Plant</option>
+                    </select>
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label">Benefits</label>
+                    <input class="part-benefits form-control" placeholder="e.g. Anti-inflammatory, Antioxidant">
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label">Traditional Uses</label>
+                    <input class="part-traditional-uses form-control" placeholder="e.g. Used in Ayurveda for fever">
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label">Preparation Method</label>
+                    <input class="part-preparation form-control" placeholder="e.g. Boil leaves in water">
+                  </div>
+                  <div class="col-12">
+                    <label class="form-label">Safety Information</label>
+                    <textarea class="part-safety form-control" rows="1" placeholder="Any precautions or side effects"></textarea>
+                  </div>
+                  <div class="col-12 text-end">
+                    <button type="button" class="remove-plant-part btn btn-outline-danger btn-sm">Remove Part</button>
+                  </div>
+                </div>
+              </div>
+              <div class="col-12">
+                <button id="addPlantPart" type="button" class="btn btn-outline-success btn-sm">
+                  <i class="bi bi-plus-lg"></i> Add Another Plant Part
+                </button>
+              </div>
+              <div class="col-12">
+                <button type="submit" class="btn btn-success w-100 py-2 fw-bold"><i class="bi bi-check-lg"></i> Add Plant</button>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <div class="col-lg-6">
+        <div class="panel">
+          <h5><i class="bi bi-geo-alt text-info me-2"></i>Add Traceability Event</h5>
+          <form id="traceForm">
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label class="form-label">Batch ID *</label>
+                <input id="batch_id" class="form-control" placeholder="e.g. 1" required>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Stage *</label>
+                <input id="stage" class="form-control" placeholder="e.g. Harvest, Drying, Packaging" required>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Location</label>
+                <input id="location" class="form-control" placeholder="e.g. Pune">
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Note</label>
+                <input id="note" class="form-control" placeholder="Optional note">
+              </div>
+              <div class="col-12">
+                <button type="submit" class="btn btn-info w-100 py-2 fw-bold text-white"><i class="bi bi-plus-lg"></i> Add Trace Event</button>
+              </div>
+              <div class="col-12">
+                <div id="traceResponse"></div>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h5><i class="bi bi-list-ul text-success me-2"></i>My Plants & Approval Status</h5>
+      <div class="table-responsive">
+        <div id="myPlants" class="text-center text-muted py-4">Loading plants...</div>
+      </div>
+    </div>
+
+    <!-- ===== Orders Section ===== -->
+    <div class="panel mt-4">
+      <h5><i class="bi bi-bag-check text-primary me-2"></i>Orders Received</h5>
+      <p class="small text-muted mb-3">Approve or update order status — each status change is automatically logged in the traceability timeline.</p>
+      <div class="table-responsive">
+        <div id="vendorOrders" class="text-center text-muted py-4">Loading orders...</div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script type="module" src="../js/vendor-dashboard.js"></script>
+</body>
+</html>

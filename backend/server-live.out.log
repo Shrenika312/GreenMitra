@@ -1,0 +1,5 @@
+◇ injected env (7) from .env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+◇ injected env (0) from .env // tip: ⌘ suppress logs { quiet: true }
+Server running on port 5000
+MySQL Connected Successfully
+Database initialized successfully

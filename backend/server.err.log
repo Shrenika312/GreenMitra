@@ -1,0 +1,13 @@
+Database initialization failed: Error: Key column 'created_at' doesn't exist in table
+    at PromisePool.query (D:\GreenMitra\backend\node_modules\mysql2\lib\promise\pool.js:36:22)
+    at query (D:\GreenMitra\backend\config\db.js:31:50)
+    at ensureIndex (D:\GreenMitra\backend\config\db.js:71:11)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async initializeDatabase (D:\GreenMitra\backend\config\db.js:421:5)
+    at async D:\GreenMitra\backend\config\db.js:931:5 {
+  code: 'ER_KEY_COLUMN_DOES_NOT_EXITS',
+  errno: 1072,
+  sql: 'ALTER TABLE `orders` ADD INDEX idx_orders_user_created (user_id, created_at)',
+  sqlState: '42000',
+  sqlMessage: "Key column 'created_at' doesn't exist in table"
+}

@@ -1,0 +1,749 @@
+/* style.css */
+:root {
+    --ayush-primary: #00a651;
+    --ayush-bg: #f8faf9;
+}
+
+body {
+    background-color: var(--ayush-bg);
+    font-family: 'Inter', sans-serif;
+    overflow-x: hidden;
+}
+
+h1, h2, .navbar-brand {
+    font-family: 'Poppins', sans-serif;
+    font-weight: 800;
+}
+
+/* Navbar Logo Styling */
+.logo-circle {
+    background: var(--ayush-primary);
+    color: white;
+    width: 35px;
+    height: 35px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Hero Section with Zooming Background Animation */
+.hero-wrap {
+    position: relative;
+    padding: 140px 0;
+    min-height: 85vh;
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+    text-align: center;
+}
+
+/* Animated Background Layer */
+.hero-bg-animated {
+    position: absolute;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background: url('../assets/img1.webp') no-repeat center center;
+    background-size: cover;
+    animation: bgZoom 20s infinite alternate;
+    z-index: -2;
+}
+
+@keyframes bgZoom {
+    from { transform: scale(1); }
+    to { transform: scale(1.1); }
+}
+
+.hero-overlay {
+    position: absolute;
+    top: 0; left: 0; width: 100%; height: 100%;
+    /* Darker gradient to make white and green text very clear */
+    background: linear-gradient(rgba(235, 229, 229, 0.4), rgba(0,0,0,0.7));
+    z-index: -1;
+}
+
+.hero-inner {
+    position: relative;
+    z-index: 2;
+}
+
+/* Text Styling & Animations */
+/* style.css - Updated for Attractive Typography */
+
+/* 1. The Floating Green Label */
+/* --- THE STAR OF THE SHOW: GREENMITRA LABEL --- */
+
+.green-mitra-label {
+    display: inline-block;
+    position: relative;
+    
+    /* Modern Typography */
+    font-size: 2.8rem; /* Larger and bolder */
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 12px; /* Ultra-wide for a luxury feel */
+    margin-bottom: 20px;
+    padding: 10px 30px;
+    
+    /* Latest CSS: Animated Gradient Text */
+    background: linear-gradient(
+        to right, 
+        #00a651 0%, 
+        #48ff9d 50%, 
+        #00a651 100%
+    );
+    background-size: 200% auto;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    
+    /* Glassmorphism Background */
+    background-color: rgb(240, 233, 233);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    
+    /* Neon Glow & Depth */
+    filter: drop-shadow(0 0 15px rgba(72, 255, 157, 0.3));
+    
+    /* Animations: Slide in + Shine + Float */
+    opacity: 0;
+    animation: 
+        slideInDown 1.2s cubic-bezier(0.19, 1, 0.22, 1) forwards,
+        gradientFlow 4s linear infinite,
+        gentlePulse 3s ease-in-out infinite;
+}
+
+/* Subtle border reveal effect using a pseudo-element */
+.green-mitra-label::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    width: 0;
+    height: 2px;
+    background: var(--ayush-secondary);
+    transition: width 0.5s ease;
+    transform: translateX(-50%);
+    animation: lineGrow 1.5s ease forwards 1s;
+}
+
+/* --- NEW KEYFRAMES FOR GREENMITRA --- */
+
+/* Moves the gradient across the text like a shine */
+@keyframes gradientFlow {
+    0% { background-position: 0% center; }
+    100% { background-position: 200% center; }
+}
+
+/* A soft breathing glow effect */
+@keyframes gentlePulse {
+    0%, 100% { transform: scale(1); filter: drop-shadow(0 0 10px rgba(72, 255, 157, 0.2)); }
+    50% { transform: scale(1.02); filter: drop-shadow(0 0 25px rgba(72, 255, 157, 0.5)); }
+}
+
+/* Animates the underline appearing */
+@keyframes lineGrow {
+    from { width: 0; }
+    to { width: 60%; }
+}
+
+/* Keep your existing fadeInUp for the rest of the text */
+.hero-title {
+    font-size: 4rem;
+    color: #ffffff;
+    font-weight: 700;
+    margin-top: 10px;
+    opacity: 0;
+    animation: fadeInUp 1s ease forwards 0.5s;
+}
+
+/* 2. The Main White Subtitle */
+.hero-title {
+    font-size: 5rem; /* Large and Impactful */
+    font-weight: 800;
+    color: #ffffff;
+    line-height: 1;
+    margin-bottom: 25px;
+    text-shadow: 2px 4px 10px rgba(0, 0, 0, 0.3);
+    
+    /* Animation */
+    opacity: 0;
+    animation: fadeInUp 1.2s cubic-bezier(0.19, 1, 0.22, 1) forwards 0.4s;
+}
+
+/* 3. Background Zoom & Pan Animation */
+.hero-bg-animated {
+    position: absolute;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background: url('../assets/BACK2.avif') no-repeat center center;
+    background-size: cover;
+    /* Slow zoom out effect */
+    animation: cinematicZoom 25s ease-in-out infinite alternate;
+    z-index: -2;
+    filter: brightness(0.9);
+}
+
+/* Keyframes */
+@keyframes cinematicZoom {
+    from { transform: scale(1.2) translate(-2%, -2%); }
+    to { transform: scale(1) translate(0, 0); }
+}
+
+@keyframes slideInDown {
+    from {
+        opacity: 0;
+        transform: translateY(-40px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(40px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.hero-title {
+    font-size: 4.5rem;
+    line-height: 1.1;
+    color: #ffffff; /* Subtitle in white color */
+    font-weight: 800;
+    opacity: 0;
+    animation: fadeInUp 1s ease forwards 0.3s;
+}
+
+.hero-lead {
+    color: #e0e0e0;
+    font-size: 1.25rem;
+    margin-top: 20px;
+    opacity: 0;
+    animation: fadeInUp 1s ease forwards 0.6s;
+}
+.hero-title .text-success {
+    color: #48ff9d !important; /* Brighter green to pop against dark bg */
+}
+
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Search Bar Styling */
+.search-container {
+    max-width: 750px;
+    margin-top: 40px;
+    opacity: 0;
+    animation: fadeInUp 1s ease forwards 0.9s;
+}
+
+.cat-card {
+    background: white;
+    border: 1px solid rgba(0,0,0,0.05);
+    cursor: pointer;
+}
+
+.cat-icon {
+    width: 60px; height: 60px;
+    border-radius: 16px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.8rem; margin: 0 auto;
+}
+
+.bg-light-green { background-color: #e8f5e9; }
+.bg-light-blue { background-color: #e3f2fd; }
+.bg-light-orange { background-color: #fff3e0; }
+.bg-light-purple { background-color: #f3e5f5; }
+
+.transition-hover {
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.transition-hover:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 12px 24px rgba(0, 166, 81, 0.1) !important;
+}
+
+/* --- MODERN BOOTSTRAP NAVBAR OVERRIDES --- */
+
+.modern-nav {
+    background: rgba(255, 255, 255, 0.8) !important; /* Visible but translucent */
+    backdrop-filter: blur(15px) saturate(150%);
+    -webkit-backdrop-filter: blur(15px) saturate(150%);
+    border-bottom: 1px solid rgba(0, 166, 81, 0.1);
+    padding: 12px 0;
+    transition: all 0.3s ease;
+}
+
+.brand-text {
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    font-size: 1.4rem;
+    color: #2c3e50;
+}
+
+/* Nav Link Hover Animation */
+.modern-nav .nav-link {
+    color: #444 !important;
+    font-weight: 600;
+    font-size: 0.95rem;
+    position: relative;
+    transition: color 0.3s ease;
+}
+
+.modern-nav .nav-link::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 15%;
+    width: 0;
+    height: 2px;
+    background: var(--ayush-primary);
+    transition: width 0.3s ease;
+}
+
+.modern-nav .nav-link:hover::after {
+    width: 70%;
+}
+
+.modern-nav .nav-link:hover {
+    color: var(--ayush-primary) !important;
+}
+
+/* Modern Login Button */
+.btn-login {
+    background: var(--ayush-primary);
+    color: white !important;
+    border-radius: 50px;
+    font-weight: 700;
+    box-shadow: 0 4px 15px rgba(0, 166, 81, 0.2);
+    transition: all 0.3s transform;
+}
+
+.btn-login:hover {
+    background: #008d44;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(0, 166, 81, 0.3);
+}
+
+/* Cart Badge Styling */
+.badge-count {
+    position: absolute;
+    top: 0;
+    right: 0;
+    background: #ff4757;
+    color: white;
+    font-size: 0.65rem;
+    padding: 2px 5px;
+    border-radius: 50%;
+    transform: translate(50%, -20%);
+}
+
+/* Mobile Toggler Fix */
+.navbar-toggler {
+    border: none;
+    padding: 0;
+}
+.navbar-toggler:focus {
+    box-shadow: none;
+}
+
+/* Custom Range Sliders */
+.custom-range::-webkit-slider-runnable-track {
+    background: #e2e8f0;
+    height: 8px;
+    border-radius: 10px;
+}
+.custom-range::-webkit-slider-thumb {
+    background: var(--ayush-primary);
+    margin-top: -4px;
+}
+
+/* Hotspots (Circular Buttons on Image) */
+.view-viewport {
+    position: relative;
+    cursor: grab;
+}
+
+.hotspot {
+    position: absolute;
+    background: rgba(0, 166, 81, 0.7);
+    color: white;
+    padding: 5px 15px;
+    border-radius: 50px;
+    font-size: 0.75rem;
+    font-weight: bold;
+    cursor: pointer;
+    transform: translate(-50%, -50%);
+    transition: all 0.3s ease;
+    border: 2px solid white;
+}
+
+.hotspot:hover {
+    background: var(--ayush-primary);
+    transform: translate(-50%, -50%) scale(1.1);
+    box-shadow: 0 0 15px rgba(0, 166, 81, 0.5);
+}
+
+/* Category Badges */
+.bg-light-green { background-color: #e8f5e9; }
+.bg-light-blue { background-color: #e3f2fd; }
+.bg-light-orange { background-color: #fff3e0; }
+.bg-light-purple { background-color: #f3e5f5; }
+
+.cat-icon {
+    width: 50px;
+    height: 50px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 12px;
+    font-size: 1.5rem;
+}
+
+
+/* Login */
+/* --- AUTH PAGE STYLING --- */
+.auth-body {
+    background: #f4f7f6;
+    height: 100vh;
+    margin: 0;
+}
+
+.auth-container {
+    display: flex;
+    height: 100vh;
+    width: 100%;
+}
+
+.auth-visual {
+    flex: 1.2;
+    background: url('../assets/student.png') center/cover no-repeat;
+    position: relative;
+    align-items: center;
+    justify-content: center;
+    padding: 60px;
+}
+
+.auth-visual::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(0, 166, 81, 0.8), rgba(0, 0, 0, 0.3));
+}
+
+.glass-card {
+    position: relative;
+    background: rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(15px);
+    border: 1px solid rgba(11, 4, 4, 0.829);
+    padding: 40px;
+    border-radius: 30px;
+    color: white;
+    max-width: 500px;
+}
+
+.auth-form-side {
+    flex: 1;
+    background: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 40px;
+}
+
+.form-wrapper {
+    width: 100%;
+    max-width: 400px;
+}
+
+.auth-logo {
+    font-size: 2.5rem;
+    color: #00a651;
+}
+
+/* Form Inputs */
+.custom-input {
+    padding: 12px 16px;
+    border-radius: 12px;
+    border: 1px solid #0b0c0c;
+    background: #f8fafc;
+    transition: all 0.3s;
+}
+
+.custom-input:focus {
+    background: white;
+    border-color: #00a651;
+    box-shadow: 0 0 0 4px rgba(0, 166, 81, 0.1);
+}
+
+.role-selector .btn {
+    font-size: 0.85rem;
+    font-weight: 600;
+    padding: 10px;
+}
+
+.feat-item {
+    margin-top: 15px;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+/* --- ABOUT PAGE STYLES --- */
+
+.about-hero {
+    height: 60vh;
+    background: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)), 
+                url('../assets/student.png') center/cover no-repeat fixed;
+    margin-top: 70px;
+}
+
+.ls-2 { letter-spacing: 2px; }
+
+.fw-900 { font-weight: 900; }
+
+.icon-box i {
+    font-size: 1.5rem;
+}
+
+.h-line {
+    width: 60px;
+    height: 4px;
+    background: var(--ayush-primary);
+    border-radius: 10px;
+}
+
+/* Floating Animation for the badge */
+.floating-badge {
+    animation: floatVertical 3s ease-in-out infinite;
+}
+
+@keyframes floatVertical {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+}
+
+.cta-box {
+    background: linear-gradient(135deg, #00a651, #007036);
+    position: relative;
+    overflow: hidden;
+}
+
+.cta-box::before {
+    content: '';
+    position: absolute;
+    width: 200px;
+    height: 200px;
+    background: rgba(255,255,255,0.1);
+    border-radius: 50%;
+    top: -50px;
+    right: -50px;
+}
+
+/* Ensure the navbar stays crisp on scroll */
+.modern-nav.scrolled {
+    background: rgba(255, 255, 255, 0.95);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+}
+
+/* =========================
+   MODERN UI ENHANCEMENTS
+========================= */
+
+/* Glass Card Effect */
+.elevate-card {
+    border: none;
+    border-radius: 20px;
+    background: rgba(255, 255, 255, 0.75);
+    backdrop-filter: blur(10px);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+    transition: all 0.4s ease;
+}
+
+.elevate-card:hover {
+    transform: translateY(-10px) scale(1.02);
+    box-shadow: 0 20px 40px rgba(0, 166, 81, 0.2);
+}
+
+/* Section Title */
+.section-title {
+    font-size: 2.5rem;
+    font-weight: 800;
+    position: relative;
+}
+
+.section-title::after {
+    content: '';
+    width: 60px;
+    height: 4px;
+    background: var(--ayush-primary);
+    position: absolute;
+    bottom: -10px;
+    left: 0;
+    border-radius: 10px;
+}
+
+/* Buttons Upgrade */
+.btn-success {
+    background: linear-gradient(135deg, #00a651, #007a3d);
+    border: none;
+    transition: all 0.3s ease;
+}
+
+.btn-success:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 20px rgba(0,166,81,0.3);
+}
+
+/* Search Input */
+.search-container input {
+    padding: 18px;
+    font-size: 1rem;
+    border-radius: 50px;
+    transition: all 0.3s ease;
+}
+
+.search-container input:focus {
+    box-shadow: 0 0 20px rgba(0,166,81,0.2);
+}
+
+/* Filter Buttons */
+.filter-btn {
+    transition: all 0.3s ease;
+}
+
+.filter-btn.active {
+    background: linear-gradient(135deg, #00a651, #008d44);
+    color: white;
+}
+
+/* Smooth Fade Animation */
+.animate {
+    animation: fadeUp 0.8s ease;
+}
+
+@keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* AI Card Glow */
+.card:hover {
+    box-shadow: 0 10px 30px rgba(0,166,81,0.15);
+}
+
+/* Cart UI Upgrade */
+#cartItems .d-flex {
+    transition: all 0.3s ease;
+}
+
+#cartItems .d-flex:hover {
+    transform: scale(1.02);
+}
+
+/* AI Result Animation */
+#aiResult .alert {
+    animation: fadeUp 0.5s ease;
+}
+
+/* Scroll smooth */
+html {
+    scroll-behavior: smooth;
+}
+
+.dashboard-body {
+  background: #eaf4ef;
+  font-family: 'Inter', sans-serif;
+}
+
+/* Cards */
+.stat-card {
+  background: white;
+  border-radius: 15px;
+  padding: 20px;
+  text-align: center;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+  transition: 0.3s;
+}
+
+.stat-card:hover {
+  transform: translateY(-5px);
+}
+
+.stat-card i {
+  font-size: 25px;
+  margin-bottom: 10px;
+}
+
+/* Quick Actions */
+.action-card {
+  padding: 20px;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.action-card:hover {
+  transform: scale(1.05);
+}
+
+.bg-light-green { background: #dff5e1; }
+.bg-light-blue { background: #e0ecff; }
+.bg-light-purple { background: #efe3ff; }
+
+/* Gradient Box */
+.gradient-box {
+  border-radius: 15px;
+  background: linear-gradient(90deg, #7b2ff7, #00c6ff);
+}
+
+body {
+  background: linear-gradient(to right, #e8f5e9, #f1f8e9);
+  font-family: 'Inter', sans-serif;
+}
+
+/* Card */
+.plant-card {
+  transition: 0.3s;
+}
+.plant-card:hover {
+  transform: translateY(-8px);
+}
+
+/* Buttons */
+.btn-success {
+  border-radius: 30px;
+}
+
+/* Filter buttons */
+.filter-btn.active {
+  background: #198754;
+  color: white;
+}
+
+/* Search */
+#searchInput {
+  border-radius: 30px;
+  padding: 15px;
+}
+
+/* Card shadow */
+.card {
+  box-shadow: 0 6px 15px rgba(0,0,0,0.08);
+}

@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vendor Routing | GreenMitra Admin</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+  <link rel="stylesheet" href="../css/dashboard.css">
+  <style>
+    .stat-card { flex: 1 1 180px; min-width: 180px; }
+    .stat-card h2 { font-size: 1.8rem; margin: 0; }
+    .stat-card p { margin: 0; color: rgba(255,255,255,0.7); font-size: 0.85rem; }
+    .stat-card i { font-size: 1.4rem; opacity: 0.9; }
+    .panel { background: #ffffff; border-radius: 15px; padding: 20px; box-shadow: 0 6px 18px rgba(0,0,0,0.1); border: 1px solid #e0e0e0; }
+    .panel h5 { color: #1a472a; font-weight: 700; }
+    .vendor-chip { display: inline-flex; align-items: center; gap: 6px; background: #e8f5e9; color: #1a472a; border: 1px solid #a5d6a7; border-radius: 50px; padding: 4px 12px; font-size: 0.8rem; font-weight: 600; }
+    .vendor-chip.unassigned { background: #fff3e0; color: #e65100; border-color: #ffcc80; }
+    .vendor-chip.admin { background: #e3f2fd; color: #0d47a1; border-color: #90caf9; }
+    .table thead th { color: #1a472a; font-size: 0.8rem; text-transform: uppercase; font-weight: 700; background: #f5f7f5; border-bottom: 2px solid #1a1a1a; }
+    .table tbody td { color: #1a1a1a; border-bottom: 1px solid #e0e0e0; }
+    .assign-select { min-width: 150px; }
+    .badge-pending { background: #fff3cd; color: #856404; }
+    .badge-approved { background: #d4edda; color: #155724; }
+  </style>
+</head>
+<body>
+  <div class="sidebar">
+    <h2>Admin</h2>
+    <a href="dashboard.html">Dashboard</a>
+    <a href="plants.html">Manage Plants</a>
+    <a href="batch.html">Batch Traceability</a>
+    <a href="orders.html">Orders</a>
+    <a href="vendor-routing.html" class="active">Vendor Routing</a>
+    <a href="#" onclick="logout()">Logout</a>
+  </div>
+
+  <div class="main">
+    <h1>Vendor Routing</h1>
+    <p class="text-muted">See which vendor each plant and order is routed to, and reassign orders as needed.</p>
+
+    <div class="cards flex-wrap mb-4">
+      <div class="card stat-card"><i class="bi bi-people text-info"></i><h2 id="totalVendors">0</h2><p>Vendors</p></div>
+      <div class="card stat-card"><i class="bi bi-tree text-success"></i><h2 id="assignedPlants">0</h2><p>Plants with Vendor</p></div>
+      <div class="card stat-card"><i class="bi bi-hourglass-split text-warning"></i><h2 id="pendingOrders">0</h2><p>Pending Orders</p></div>
+      <div class="card stat-card"><i class="bi bi-bag-check text-primary"></i><h2 id="totalOrders">0</h2><p>Total Orders</p></div>
+    </div>
+
+    <!-- Vendors overview -->
+    <div class="panel mb-4">
+      <h5><i class="bi bi-people text-info me-2"></i>Vendors Overview</h5>
+      <div class="table-responsive">
+        <div id="vendorsTable" class="text-center text-muted py-4">Loading vendors...</div>
+      </div>
+    </div>
+
+    <!-- Plant → Vendor mapping -->
+    <div class="panel mb-4">
+      <h5><i class="bi bi-tree text-success me-2"></i>Plant → Vendor Routing</h5>
+      <p class="small text-muted mb-3">When a customer orders a plant, it is routed to the vendor shown here. Plants without a vendor are auto-assigned by the routing engine.</p>
+      <div class="table-responsive">
+        <div id="plantsTable" class="text-center text-muted py-4">Loading plants...</div>
+      </div>
+    </div>
+
+    <!-- Pending orders with reassignment -->
+    <div class="panel">
+      <h5><i class="bi bi-bag-check text-primary me-2"></i>Order → Vendor Assignment</h5>
+      <p class="small text-muted mb-3">Reassign any order to a different vendor. The vendor is notified immediately.</p>
+      <div class="table-responsive">
+        <div id="ordersTable" class="text-center text-muted py-4">Loading orders...</div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script type="module" src="../js/admin-vendor-routing.js"></script>
+</body>
+</html>

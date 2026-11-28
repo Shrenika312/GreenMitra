@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Student Dashboard</title>
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+  <style>
+    .stat-card { flex: 1 1 160px; min-width: 160px; }
+    .stat-card h2 { font-size: 1.8rem; margin: 0; }
+    .stat-card p { margin: 0; color: rgba(255,255,255,0.7); font-size: 0.8rem; }
+    .stat-card i { font-size: 1.3rem; opacity: 0.9; }
+    .panel { background: #ffffff; border-radius: 15px; padding: 20px; height: 100%; box-shadow: 0 6px 18px rgba(0,0,0,0.1); border: 1px solid #e0e0e0; }
+    .panel h5 { margin-bottom: 1rem; color: #1a472a; font-weight: 700; }
+    .form-label { color: #1a1a1a; font-size: 0.9rem; font-weight: 600; }
+    .action-card {
+      background: #f8f9fa; border: 1px solid #e0e0e0; border-radius: 12px; padding: 1.5rem; text-align: center;
+      transition: all 0.2s ease; cursor: pointer; height: 100%;
+    }
+    .action-card:hover { transform: translateY(-3px); box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
+    .action-card i { font-size: 2rem; color: #1a7a4c; margin-bottom: 0.5rem; }
+    .bg-light-green { background: rgba(26, 122, 76, 0.1); }
+    .bg-light-blue { background: rgba(0, 123, 255, 0.1); }
+    .bg-light-purple { background: rgba(111, 66, 193, 0.1); }
+    .gradient-box { background: linear-gradient(135deg, #1a7a4c, #2e7d32); color: white; border-radius: 15px; padding: 2rem; }
+    .status-badge { font-size: 0.7rem; padding: 0.3em 0.7em; border-radius: 50px; }
+    .status-pending { background: #fff3cd; color: #856404; }
+    .status-approved { background: #d4edda; color: #155724; }
+    .status-processing { background: #d1ecf1; color: #0c5154; }
+    .status-dispatched { background: #e2d9f3; color: #4a148c; }
+    .status-delivered { background: #d4edda; color: #155724; }
+    .status-completed { background: #d4edda; color: #155724; }
+    .status-cancelled { background: #f8d7da; color: #721c24; }
+    .order-card { border-left: 4px solid #1a7a4c; }
+  </style>
+</head>
+
+<body class="dashboard-body">
+
+<div class="container py-4">
+
+  <!-- Welcome -->
+  <h4 class="fw-bold mb-4">Welcome back, <span class="text-success">Student</span></h4>
+
+
+  <!-- Navbar -->
+<nav class="navbar navbar-light bg-white shadow-sm px-4">
+  <span class="fw-bold text-success">🌿 GreenMitra</span>
+
+  <div class="d-flex align-items-center gap-3">
+    <span id="username" class="fw-semibold"></span>
+    <a href="../trace.html" class="btn btn-sm btn-outline-success">Track Order</a>
+    <button class="btn btn-sm btn-outline-danger" onclick="logout()">Logout</button>
+  </div>
+</nav>
+   
+  <!-- Stats -->
+  <div class="row g-4 mb-4">
+
+    <div class="col-md-3">
+      <div class="card stat-card bg-success text-white h-100">
+        <div class="card-body text-center">
+          <i class="bi bi-box"></i>
+          <h3 id="totalOrders" class="text-white">0</h3>
+          <p>Total Orders</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-3">
+      <div class="card stat-card bg-warning text-white h-100">
+        <div class="card-body text-center">
+          <i class="bi bi-hourglass-split"></i>
+          <h3 id="activeOrders" class="text-white">0</h3>
+          <p>Active Orders</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-3">
+      <div class="card stat-card bg-info text-white h-100">
+        <div class="card-body text-center">
+          <i class="bi bi-check2-circle"></i>
+          <h3 id="delivered" class="text-white">0</h3>
+          <p>Delivered</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-3">
+      <div class="card stat-card bg-purple text-white h-100">
+        <div class="card-body text-center">
+          <i class="bi bi-cart-plus"></i>
+          <h3 id="spent" class="text-white">0</h3>
+          <p>Total Items</p>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Quick Actions -->
+  <div class="card p-4 mb-4 shadow-sm">
+    <h5 class="fw-bold mb-3">Quick Actions</h5>
+
+    <div class="row g-3">
+
+      <div class="col-md-4">
+        <div class="action-card bg-light-green" onclick="goPlants()">
+          <i class="bi bi-box"></i>
+          <h6>Browse Plants</h6>
+          <p class="small text-muted">View plant catalog</p>
+        </div>
+      </div>
+
+      <div class="col-md-4">
+        <div class="action-card bg-light-blue" onclick="goOrders()">
+          <i class="bi bi-cart"></i>
+          <h6>Order Plants</h6>
+          <p class="small text-muted">Place new order</p>
+        </div>
+      </div>
+
+      <div class="col-md-4">
+        <div class="action-card bg-light-purple" onclick="goToMyOrders()">
+          <i class="bi bi-geo-alt"></i>
+          <h6>Track Orders</h6>
+          <p class="small text-muted">View order status & timeline</p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- My Orders (Traceability) -->
+  <div class="card p-4 shadow-sm mb-4">
+    <h5 class="fw-bold mb-3"><i class="bi bi-geo-alt me-2"></i>My Orders & Traceability</h5>
+    <div id="myOrdersContainer">
+      <div class="text-center text-muted py-4">Loading your orders...</div>
+    </div>
+  </div>
+
+  <!-- Gradient Section -->
+  <div class="gradient-box p-5 text-white">
+    <h4 class="fw-bold">Student Resources</h4>
+    <p>Access plant database & enhance your learning</p>
+    <button class="btn btn-light" onclick="goPlants()">Explore Plants</button>
+  </div>
+
+</div>
+
+<script type="module" src="../js/student-dashboard.js"></script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+◇ injected env (7) from .env // tip: ⌁ auth for agents [www.vestauth.com]
+◇ injected env (0) from .env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+[socket.io] real-time service initialized
+Server running on port 5000
+MySQL Connected Successfully
+Database initialized successfully
+[0mPOST /api/ai/verify [32m200[0m 3413.914 ms - 1979[0m
+[0mGET /plants.html [32m200[0m 14.313 ms - 1532[0m

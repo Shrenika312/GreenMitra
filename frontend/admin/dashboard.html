@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard | GreenMitra</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+  <link rel="stylesheet" href="../css/dashboard.css">
+  <style>
+    .stat-card { flex: 1 1 180px; min-width: 180px; }
+    .stat-card h2 { font-size: 2rem; margin: 0; }
+    .stat-card p { margin: 0; color: rgba(255,255,255,0.7); font-size: 0.85rem; }
+    .stat-card i { font-size: 1.5rem; opacity: 0.9; }
+    .chart-box { background: rgba(255,255,255,0.08); border-radius: 15px; padding: 20px; height: 100%; }
+    .chart-box canvas { max-height: 280px; }
+    
+    /* Chart Color Schemes */
+    #salesChart {
+      filter: hue-rotate(100deg);
+    }
+  </style>
+</head>
+<body>
+  <div class="sidebar">
+    <h2>Admin</h2>
+    <a href="dashboard.html" class="active">Dashboard</a>
+    <a href="plants.html">Manage Plants</a>
+    <a href="batch.html">Batch Traceability</a>
+    <a href="orders.html">Orders</a>
+    <a href="#" onclick="logout()">Logout</a>
+  </div>
+
+  <div class="main">
+    <h1>Admin Dashboard</h1>
+    <p class="text-muted">Overview of platform health and plant marketplace activity.</p>
+
+    <div class="cards flex-wrap mb-4">
+      <div class="card stat-card"><i class="bi bi-people text-info"></i><h2 id="totalUsers">0</h2><p>Total Users</p></div>
+      <div class="card stat-card"><i class="bi bi-person-badge text-warning"></i><h2 id="totalVendors">0</h2><p>Vendors</p></div>
+      <div class="card stat-card"><i class="bi bi-tree text-success"></i><h2 id="totalPlants">0</h2><p>Total Plants</p></div>
+      <div class="card stat-card"><i class="bi bi-hourglass-split text-secondary"></i><h2 id="pendingPlants">0</h2><p>Pending Plants</p></div>
+      <div class="card stat-card"><i class="bi bi-bag-check text-primary"></i><h2 id="totalOrders">0</h2><p>Orders</p></div>
+      <div class="card stat-card"><i class="bi bi-currency-rupee text-success"></i><h2 id="totalRevenue">₹0</h2><p>Revenue</p></div>
+    </div>
+
+    <div class="row g-4">
+      <div class="col-lg-7">
+        <div class="chart-box">
+          <h5 class="mb-3">Monthly Sales</h5>
+          <canvas id="salesChart"></canvas>
+        </div>
+      </div>
+      <div class="col-lg-5">
+        <div class="chart-box">
+          <h5 class="mb-3">Plants by Category</h5>
+          <canvas id="categoryChart"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script type="module" src="../js/admin-dashboard.js"></script>
+</body>
+</html>

@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Plant Details | GreenMitra</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm">
+    <div class="container">
+      <a class="navbar-brand text-success" href="index.html"><i class="bi bi-leaf-fill"></i> GreenMitra</a>
+      <div>
+        <a class="btn btn-outline-success" href="plants.html">Back to Plants</a>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container py-5">
+    <div class="row g-4">
+      <div class="col-lg-6">
+        <img id="plantImage" src="assets/tulasi.avif" alt="Plant image" class="img-fluid rounded-4 shadow-sm" />
+      </div>
+      <div class="col-lg-6">
+        <h1 id="plantName" class="fw-bold"></h1>
+        <p id="plantScientific" class="text-muted"></p>
+        <div class="mb-3">
+          <span id="plantCategory" class="badge bg-success me-2"></span>
+          <span id="plantFamily" class="badge bg-secondary"></span>
+        </div>
+        <div class="mb-3">
+          <span class="fw-bold fs-4 text-success" id="plantPrice">₹--</span>
+          <span class="badge bg-success ms-2" id="plantStock">In Stock</span>
+        </div>
+        <div class="mb-4">
+          <h5>Parts used</h5>
+          <p id="plantParts"></p>
+        </div>
+        <div class="mb-4">
+          <h5>Uses</h5>
+          <p id="plantUses"></p>
+        </div>
+        <div class="mb-4">
+          <h5>Benefits</h5>
+          <p id="plantBenefits"></p>
+        </div>
+        <div class="mb-4">
+          <h5>Habitat</h5>
+          <p id="plantHabitat"></p>
+        </div>
+        <div class="d-flex gap-2 flex-wrap">
+          <button class="btn btn-success btn-lg flex-fill" id="addToCartBtn" onclick="addToCartFromDetail()">
+            <i class="bi bi-cart-plus"></i> Add to Cart
+          </button>
+          <button class="btn btn-outline-success btn-lg" onclick="exploreIn3D()">
+            <i class="bi bi-box-seam"></i> Explore in 3D
+          </button>
+          <button class="btn btn-outline-success btn-lg" onclick="location.href='order.html'">Order Now</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="js/plant-detail.js"></script>
+</body>
+</html>

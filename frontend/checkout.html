@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Checkout | GreenMitra</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/checkout.css" />
+</head>
+<body>
+
+<div class="co-topbar">
+  <div class="inner">
+    <div class="brand"><i class="bi bi-basket2-fill"></i> GreenMitra</div>
+    <div class="secure"><i class="bi bi-shield-lock-fill"></i> 100% SECURE</div>
+  </div>
+</div>
+
+<div class="co-container" id="coContainer">
+  <div class="co-steps">
+    <div class="co-step active"><span class="num">1</span> Sign In</div>
+    <div class="co-step active"><span class="num">2</span> Cart</div>
+    <div class="co-step active"><span class="num">3</span> Delivery & Payment</div>
+    <div class="co-step done"><span class="num"><i class="bi bi-check"></i></span> Done</div>
+  </div>
+
+  <div class="co-layout">
+
+    <!-- LEFT: contact + address + payment -->
+    <div class="co-left">
+      <div class="co-card">
+        <div class="co-card-head"><span class="co-num">1</span> Contact Information</div>
+        <div class="co-card-body">
+          <div class="form-row">
+            <div class="form-group">
+              <label>Full Name <span class="req">*</span></label>
+              <input type="text" id="coName" class="form-control" placeholder="Enter your full name" />
+              <small class="err-msg" id="errName"></small>
+            </div>
+            <div class="form-group">
+              <label>Mobile Number <span class="req">*</span></label>
+              <div class="phone-row">
+                <span class="phone-code">+91</span>
+                <input type="tel" id="coPhone" class="form-control" placeholder="10-digit number" maxlength="10" />
+              </div>
+              <small class="err-msg" id="errPhone"></small>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Email <span class="opt">(optional, for order updates)</span></label>
+            <input type="email" id="coEmail" class="form-control" placeholder="you@example.com" />
+          </div>
+        </div>
+      </div>
+
+      <div class="co-card">
+        <div class="co-card-head"><span class="co-num">2</span> Delivery Address</div>
+        <div class="co-card-body">
+          <div class="form-row">
+            <div class="form-group">
+              <label>Flat / House no. <span class="req">*</span></label>
+              <input type="text" id="addrHouse" class="form-control" placeholder="e.g. 22, Tower B" />
+              <small class="err-msg" id="errHouse"></small>
+            </div>
+            <div class="form-group">
+              <label>Street / Area <span class="req">*</span></label>
+              <input type="text" id="addrStreet" class="form-control" placeholder="Street or locality" />
+              <small class="err-msg" id="errStreet"></small>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Landmark <span class="opt">(optional)</span></label>
+            <input type="text" id="addrLandmark" class="form-control" placeholder="e.g. Near City Hospital" />
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>City <span class="req">*</span></label>
+              <input type="text" id="addrCity" class="form-control" placeholder="City" />
+              <small class="err-msg" id="errCity"></small>
+            </div>
+            <div class="form-group">
+              <label>State <span class="req">*</span></label>
+              <input type="text" id="addrState" class="form-control" placeholder="State" />
+              <small class="err-msg" id="errState"></small>
+            </div>
+            <div class="form-group">
+              <label>PIN Code <span class="req">*</span></label>
+              <input type="text" id="addrPincode" class="form-control" placeholder="6 digits" maxlength="6" />
+              <small class="err-msg" id="errPincode"></small>
+            </div>
+          </div>
+          <div class="addr-preview" id="addrPreview"></div>
+        </div>
+      </div>
+
+      <div class="co-card">
+        <div class="co-card-head"><span class="co-num">3</span> Payment Method</div>
+        <div class="co-card-body">
+          <div class="payment-options">
+            <label class="payment-option">
+              <input type="radio" name="paymentMethod" value="cod" checked />
+              <span class="pay-icon"><i class="bi bi-cash-coin"></i></span>
+              <span class="pay-text">
+                <strong>Cash on Delivery</strong>
+                <small>Pay when your plant is delivered</small>
+              </span>
+            </label>
+            <label class="payment-option">
+              <input type="radio" name="paymentMethod" value="online" />
+              <span class="pay-icon"><i class="bi bi-credit-card"></i></span>
+              <span class="pay-text">
+                <strong>Online Payment</strong>
+                <small>UPI, Card, Netbanking</small>
+              </span>
+            </label>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT: order summary -->
+    <div class="co-right">
+      <div class="co-card summary-card">
+        <div class="co-card-head">Order Summary</div>
+        <div class="co-card-body" id="orderSummary"></div>
+        <div class="co-card-body" id="priceBreakdown"></div>
+        <button class="co-place-btn" id="placeOrderBtn" onclick="placeOrder()">
+          <span id="placeBtnText">Place Order</span>
+        </button>
+        <div class="co-terms">By placing an order, you agree to GreenMitra's <a href="#">Terms</a> & <a href="#">Privacy</a>.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SUCCESS OVERLAY -->
+  <div class="co-success" id="coSuccess" style="display:none;">
+    <div class="success-card">
+      <i class="bi bi-check-circle-fill success-icon"></i>
+      <h2>Order Placed Successfully!</h2>
+      <p>Your order has been placed and is now <strong>Pending Vendor Approval</strong>.</p>
+      <div class="order-refs" id="orderRefs"></div>
+      <div class="success-actions">
+        <a href="store/index.html" class="btn btn-outline"><i class="bi bi-shop me-1"></i>Continue Shopping</a>
+        <a href="store/my-orders.html" class="btn btn-success"><i class="bi bi-bag-check me-1"></i>View My Orders</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="js/checkout.js"></script>
+</body>
+</html>
+  <div class="co-layout">

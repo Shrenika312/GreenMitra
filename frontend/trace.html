@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Track Order</title>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<style>
+  body { background: #eaf4ee; }
+  .track-card { max-width: 600px; margin: 2rem auto; }
+  .timeline-step { border-left: 3px solid #2e7d32; padding-left: 1rem; margin-bottom: 0.5rem; }
+  .timeline-step:last-child { border-left-color: transparent; }
+  .stage-icon { width: 36px; height: 36px; border-radius: 50%; background: #2e7d32; color: white; display: flex; align-items: center; justify-content: center; font-size: 0.8rem; }
+  .stage-icon-pending { background: #ffc107; color: #1a1a1a; }
+  .stage-icon-active { background: #2e7d32; }
+  .stage-icon-completed { background: #198754; }
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<div class="card shadow-sm track-card">
+  <div class="card-header bg-success text-white">
+    <h4 class="fw-bold mb-0"><i class="bi bi-geo-alt me-2"></i>Track Order Journey</h4>
+  </div>
+  <div class="card-body">
+
+    <ul class="nav nav-tabs mb-3" id="trackTabs" role="tablist">
+      <li class="nav-item" role="presentation">
+        <button class="nav-link active" id="order-tab" data-bs-toggle="tab" data-bs-target="#orderPanel" type="button" role="tab">
+          <i class="bi bi-bag-check me-1"></i>By Order ID
+        </button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button class="nav-link" id="batch-tab" data-bs-toggle="tab" data-bs-target="#batchPanel" type="button" role="tab">
+          <i class="bi bi-box-seam me-1"></i>By Batch ID
+        </button>
+      </li>
+    </ul>
+
+    <div class="tab-content">
+      <!-- Order ID Tracking -->
+      <div class="tab-pane fade show active" id="orderPanel" role="tabpanel">
+        <div class="mb-3">
+          <label class="form-label fw-bold">Order ID</label>
+          <input type="number" id="orderId" class="form-control" placeholder="e.g. 12">
+        </div>
+        <button class="btn btn-success w-100" onclick="trackOrder()">
+          <i class="bi bi-geo-alt me-1"></i>Track Order
+        </button>
+      </div>
+
+      <!-- Batch ID Tracking -->
+      <div class="tab-pane fade" id="batchPanel" role="tabpanel">
+        <div class="mb-3">
+          <label class="form-label fw-bold">Batch ID</label>
+          <input type="number" id="batchId" class="form-control" placeholder="e.g. 1">
+        </div>
+        <button class="btn btn-success w-100" onclick="track()">
+          <i class="bi bi-geo-alt me-1"></i>Track Batch
+        </button>
+      </div>
+    </div>
+
+    <hr>
+
+    <div id="timeline"></div>
+
+  </div>
+</div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="js/trace.js"></script>
+</body>
+</html>
