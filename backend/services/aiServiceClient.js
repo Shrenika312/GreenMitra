@@ -1,11 +1,10 @@
 const axios = require("axios");
 const fs = require("fs");
-const path = require("path");
 const FormData = require("form-data");
 
 const AI_SERVICE_URL = process.env.AI_SERVICE_URL || "";
 const PLANT_ID_API_KEY = process.env.PLANT_ID_API_KEY || process.env.PLANTID_API_KEY || "";
-const PLANT_ID_API_URL = process.env.PLANT_ID_API_URL || "https://api.plant.id/v3/identification";
+const PLANT_ID_API_URL = process.env.PLANT_ID_API_URL || "https://plant.id/api/v3/identification";
 const TREFLE_API_TOKEN = process.env.TREFLE_API_TOKEN || process.env.TREFLE_TOKEN || "";
 const TREFLE_API_URL = "https://trefle.io/api/v1";
 const PLANT_ID_DETAILS = [
@@ -23,15 +22,13 @@ const PLANT_ID_DETAILS = [
   "best_soil_type",
   "best_watering",
   "synonyms",
-  "scientific_name",
-  "observation",
 ];
 const PLANT_ID_INTEGRATION_VERSION = "plant-id-v3-2026-07-31";
 const PLANT_ID_MIN_IMAGES = 2;
 const PLANT_ID_OPTIMAL_IMAGES = 3;
 const PLANT_ID_CONFIDENCE_THRESHOLD = 95;
+const PLANT_ID_MIN_CONFIDENCE = 70;
 const PLANT_ID_MEDIUM_CONFIDENCE_RANGE = [70, 95];
-const PLANT_ID_ENDPOINT = "https://api.plant.id/v3/identification";
 const PLANT_ID_TIMEOUT_MS = Number(process.env.PLANT_ID_TIMEOUT_MS || 20000);
 const plantAliases = {
   tumeric: "Turmeric",
@@ -154,7 +151,25 @@ const demoPlants = [
 ];
 
 const normalizeText = (value) => String(value || "").toLowerCase().replace(/[^a-z0-9]/g, "");
-const getErrorMessage = (error) => error?.response?.data?.message || error?.message || String(error);
+const getProviderErrorDetail = (error) => {
+  const data = error?.response?.data;
+  const findDetail = (value, depth = 0) => {
+    if (typeof value === "string") return value;
+    if (!value || typeof value !== "object" || depth > 3) return null;
+    const values = Array.isArray(value)
+      ? value
+      : ["message", "msg", "detail", "error", "errors", "details", "title", "description"]
+        .map((key) => value[key])
+        .filter((item) => item !== undefined);
+    return values.map((item) => findDetail(item, depth + 1)).filter(Boolean).join("; ") || null;
+  };
+  const detail = findDetail(data);
+  return detail
+    ? detail.replace(/<[^>]*>/g, " ").replace(/[\r\n\t]+/g, " ").trim().slice(0, 240) || null
+    : null;
+};
+
+const getErrorMessage = (error) => getProviderErrorDetail(error) || error?.message || String(error);
 
 const findKnownPlant = (query) => {
   const normalized = normalizeText(query);
@@ -176,66 +191,15 @@ const findKnownPlant = (query) => {
   });
 };
 
-const buildGenericPlant = (plantHint) => {
-  const name = String(plantHint || "Medicinal plant").trim();
-  return {
-    species: name,
-    plant_name: name,
-    scientific_name: "Fetch from Trefle when API token is configured",
-    confidence: 74.5,
-    medicinal_uses: `${name} information can be fetched from Trefle when a TREFLE_API_TOKEN is configured.`,
-    care_instructions: "Use botanical database details and local cultivation guidance for exact care instructions.",
-    image_url: null,
-    model_available: false,
-    demo_mode: true,
-  };
-};
-
-const getDemoVerification = (filePath, reason, plantHint = "") => {
-  const hintMatch = findKnownPlant(plantHint);
-  if (hintMatch) {
-    return {
-      ...hintMatch,
-      plant_name: hintMatch.species,
-      message: reason || "Plant matched from the verification input.",
-      model_available: false,
-      demo_mode: true,
-      raw_scores: demoPlants.map((item) => ({
-        plant_name: item.species,
-        confidence: item.species === hintMatch.species ? hintMatch.confidence : Number((100 - hintMatch.confidence) / (demoPlants.length - 1)).toFixed(2),
-      })),
-    };
-  }
-
-  if (plantHint) {
-    return {
-      ...buildGenericPlant(plantHint),
-      message: reason || "Plant name accepted for botanical lookup.",
-      provider: "Built-in fallback",
-      raw_scores: [],
-    };
-  }
-
-  const filename = path.basename(filePath).toLowerCase();
-  const matched = findKnownPlant(filename);
-
-  let plant = matched;
-  if (!plant) {
-    const stats = fs.statSync(filePath);
-    plant = demoPlants[stats.size % demoPlants.length];
-  }
+const getKnownPlantInfo = (query) => {
+  const plant = findKnownPlant(query);
+  if (!plant) return null;
 
   return {
-    ...plant,
     plant_name: plant.species,
-    message: reason || "Demo AI verification completed.",
-    model_available: false,
-    demo_mode: true,
-    provider: "Built-in fallback",
-    raw_scores: demoPlants.map((item) => ({
-      plant_name: item.species,
-      confidence: item.species === plant.species ? plant.confidence : Number((100 - plant.confidence) / (demoPlants.length - 1)).toFixed(2),
-    })),
+    scientific_name: plant.scientific_name,
+    medicinal_uses: plant.medicinal_uses,
+    care_instructions: plant.care_instructions,
   };
 };
 
@@ -319,14 +283,14 @@ const getSuggestions = (payload) => {
     || [];
 };
 
-const normalizePlantIdResult = (payload, plantHint = "") => {
+const normalizePlantIdResult = (payload) => {
   const result = payload?.result || payload || {};
   const suggestions = getSuggestions(payload);
   const top = suggestions[0] || {};
   const details = top.details || {};
   const commonName = getCommonName(details);
   const scientificName = top.name || details.scientific_name || "";
-  const knownPlant = findKnownPlant(commonName) || findKnownPlant(scientificName) || findKnownPlant(plantHint);
+  const knownPlant = findKnownPlant(commonName) || findKnownPlant(scientificName);
   const displayName = knownPlant?.species || commonName || scientificName || "Unknown plant";
   const description = valueFromDetail(details.description);
   const taxonomy = details.taxonomy || {};
@@ -338,6 +302,7 @@ const normalizePlantIdResult = (payload, plantHint = "") => {
     plant_name: displayName,
     scientific_name: scientificName || knownPlant?.scientific_name || "Unknown",
     confidence,
+    identification_status: confidence >= PLANT_ID_MIN_CONFIDENCE ? "possible_match" : "uncertain",
     confidence_message: getConfidenceMessage(confidence),
     image_count: suggestions[0]?.images ? suggestions[0].images.length : (suggestions.length || 0),
     medicinal_uses: knownPlant?.medicinal_uses || "Medicinal-use details are not available from Plant.id. Verify usage with a qualified herbal or medical professional.",
@@ -357,17 +322,52 @@ const normalizePlantIdResult = (payload, plantHint = "") => {
     demo_mode: false,
     provider: "Plant.id",
     integration_version: PLANT_ID_INTEGRATION_VERSION,
-    raw_scores: suggestions.slice(0, 5).map((item) => ({
-      plant_name: findKnownPlant(item.name)?.species || findKnownPlant(getCommonName(item.details || {}))?.species || getCommonName(item.details || {}) || item.name || "Unknown",
-      scientific_name: item.name || "Unknown",
-      confidence: Number(((item.probability || 0) * 100).toFixed(2)),
-    })),
+    raw_scores: suggestions.slice(0, 5).map((item) => {
+      const candidateDetails = item.details || {};
+      const candidatePlant = findKnownPlant(item.name) || findKnownPlant(getCommonName(candidateDetails));
+      return {
+        plant_name: candidatePlant?.species || getCommonName(candidateDetails) || item.name || "Unknown",
+        scientific_name: item.name || "Unknown",
+        confidence: Number(((item.probability || 0) * 100).toFixed(2)),
+        medicinal_uses: candidatePlant?.medicinal_uses || null,
+        care_instructions: candidatePlant?.care_instructions || null,
+      };
+    }),
     plant_id: {
       access_token: payload?.access_token,
       model_version: payload?.model_version,
       custom_id: payload?.custom_id,
     },
   };
+};
+
+const getPlantIdFailureMessage = (error) => {
+  const status = error?.response?.status;
+  if (status === 401 || status === 403) {
+    return "Plant.id rejected the API key. Check PLANT_ID_API_KEY in backend/.env and restart the backend.";
+  }
+  if (status === 402) {
+    return "Plant.id reports that the account has no available credits or an inactive plan. Check billing and usage in the Plant.id account.";
+  }
+  if (status === 429) {
+    return "Plant.id rate limit was reached. Wait briefly before retrying or reduce the number of verification requests.";
+  }
+  if (status === 400) {
+    const detail = getProviderErrorDetail(error);
+    return detail
+      ? `Plant.id rejected the request: ${detail}`
+      : "Plant.id rejected the request. Upload a clear JPG, PNG, or WebP image and try again.";
+  }
+  if (status >= 500) {
+    return "Plant.id is temporarily unavailable. Try again later.";
+  }
+  if (status) {
+    return `Plant.id rejected the image request (HTTP ${status}). Try a clear JPG, PNG, or WebP image.`;
+  }
+  if (error?.code === "ECONNREFUSED" || error?.code === "ENOTFOUND" || error?.code === "ETIMEDOUT") {
+    return "The backend cannot reach Plant.id. Check its internet connection and try again.";
+  }
+  return "Plant.id could not identify this image. Check the backend log for details and try a clearer photo.";
 };
 
 const getConfidenceMessage = (confidence) => {
@@ -380,24 +380,40 @@ const getConfidenceMessage = (confidence) => {
   return "Low confidence match. Please retake the photo in natural daylight, close to the plant, and upload multiple angles (2–3 images) for accurate identification.";
 };
 
-const identifyWithPlantId = async (filePaths, plantHint = "", location = null) => {
-  if (!PLANT_ID_API_KEY) return null;
-
-  const paths = Array.isArray(filePaths) && filePaths.length ? filePaths : [filePaths];
-  const images = paths.slice(0, 4).map(readImageBase64);
-
+const createPlantIdRequestBody = (images, location = null) => {
   const body = {
     images,
     similar_images: true,
   };
 
-  if (location) {
-    if (location.latitude && location.longitude) {
-      body.latitude = location.latitude;
-      body.longitude = location.longitude;
+  const hasCoordinates = [location?.latitude, location?.longitude].every((value) => (
+    value !== null && value !== undefined && String(value).trim() !== ""
+  ));
+  if (hasCoordinates) {
+    const latitude = Number(location.latitude);
+    const longitude = Number(location.longitude);
+    if (
+      Number.isFinite(latitude)
+      && latitude >= -90
+      && latitude <= 90
+      && Number.isFinite(longitude)
+      && longitude >= -180
+      && longitude <= 180
+    ) {
+      body.latitude = latitude;
+      body.longitude = longitude;
     }
-    if (location.datetime) body.datetime = location.datetime;
   }
+
+  return body;
+};
+
+const identifyWithPlantId = async (filePaths, location = null) => {
+  if (!PLANT_ID_API_KEY) return null;
+
+  const paths = Array.isArray(filePaths) && filePaths.length ? filePaths : [filePaths];
+  const images = paths.slice(0, 4).map(readImageBase64);
+  const body = createPlantIdRequestBody(images, location);
 
   const response = await axios.post(
     PLANT_ID_API_URL,
@@ -415,10 +431,10 @@ const identifyWithPlantId = async (filePaths, plantHint = "", location = null) =
     }
   );
 
-  return normalizePlantIdResult(response.data, plantHint);
+  return normalizePlantIdResult(response.data);
 };
 
-const identifyWithLegacyAiService = async (filePath, plantHint = "") => {
+const identifyWithLegacyAiService = async (filePath) => {
   const url = AI_SERVICE_URL;
   if (!url) return null;
 
@@ -431,36 +447,52 @@ const identifyWithLegacyAiService = async (filePath, plantHint = "") => {
   try {
     const response = await axios.post(url, formData, { headers, timeout: 20000 });
     const result = response.data;
-    const plant = findKnownPlant(plantHint) || findKnownPlant(result.species);
-    return enrichWithTrefle(plant ? { ...plant, ...result, plant_name: plant.species } : { ...result, plant_name: plantHint || result.species });
+    const plant = findKnownPlant(result.species);
+    return enrichWithTrefle(plant ? { ...plant, ...result, plant_name: plant.species } : { ...result, plant_name: result.species });
   } catch (error) {
     console.warn("Legacy AI service unavailable:", getErrorMessage(error));
     return null;
   }
 };
 
-const verifyPlantImage = async (filePaths, plantHint = "", location = null) => {
+const verifyPlantImage = async (filePaths, location = null) => {
   const paths = (Array.isArray(filePaths) ? filePaths : [filePaths]).filter(Boolean);
   const primaryPath = paths[0];
+  const hasPlantId = Boolean(PLANT_ID_API_KEY);
+  const hasLegacyService = Boolean(AI_SERVICE_URL);
 
+  if (!hasPlantId && !hasLegacyService) {
+    const error = new Error("Image recognition is not configured. Set PLANT_ID_API_KEY in backend/.env to enable Plant.id.");
+    error.status = 503;
+    throw error;
+  }
+
+  let providerError;
   try {
-    const plantIdResult = await identifyWithPlantId(paths, plantHint, location);
+    const plantIdResult = await identifyWithPlantId(paths, location);
     if (plantIdResult) return enrichWithTrefle(plantIdResult);
   } catch (error) {
     console.warn("Plant.id lookup unavailable, falling back:", getErrorMessage(error));
+    providerError = error;
   }
 
-  const legacyResult = await identifyWithLegacyAiService(primaryPath, plantHint);
+  const legacyResult = await identifyWithLegacyAiService(primaryPath);
   if (legacyResult) return legacyResult;
 
-  return enrichWithTrefle({
-    ...getDemoVerification(primaryPath, PLANT_ID_API_KEY ? "Plant.id unavailable; using built-in medicinal plant verification." : "Plant.id API key is not configured; using built-in medicinal plant verification.", plantHint),
-    offline: true,
-    provider: "Built-in fallback",
-    integration_version: PLANT_ID_INTEGRATION_VERSION,
-  });
+  const error = new Error(
+    providerError
+      ? getPlantIdFailureMessage(providerError)
+      : "Image recognition is unavailable. Check the configured provider and try again."
+  );
+  error.status = 503;
+  if (providerError) error.cause = providerError;
+  throw error;
 };
 
 module.exports = {
   verifyPlantImage,
+  getPlantIdFailureMessage,
+  normalizePlantIdResult,
+  getKnownPlantInfo,
+  createPlantIdRequestBody,
 };

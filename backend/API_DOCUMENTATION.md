@@ -22,8 +22,8 @@ Authorization: Bearer <jwt>
 
 ## Setup
 
-1. Copy `.env.example` to `.env`.
-2. Set `DB_HOST`, `DB_USER`, `DB_PASSWORD`, `DB_NAME`, and `JWT_SECRET`.
+1. Copy `backend/.env.example` to `backend/.env`.
+2. Set `DB_HOST`, `DB_USER`, `DB_PASSWORD`, `DB_NAME`, and `JWT_SECRET` in `backend/.env`. Use your local MySQL credentials; do not commit this file.
 3. Install dependencies:
 
 ```bash
@@ -273,17 +273,17 @@ Admin analytics:
 
 ## AI
 
-Set `PLANT_ID_API_KEY` in `backend/.env` to enable Plant.id image recognition. Without it, the endpoint returns a built-in demo fallback for local development.
+Set `PLANT_ID_API_KEY` in `backend/.env` to enable Plant.id image recognition. Without a configured provider, `/api/ai/verify` and `/api/ai/identify` return `503 Service Unavailable`; the API does not guess a plant from the filename or image size.
 
 Plant.id verification:
 
 `POST /api/ai/verify`
 
-Multipart field: `images` (array — accepts up to 4 image files; using 2–3 clear photos of leaves, flowers, and the whole plant boosts accuracy to ~95–99%)
+Multipart field: `images` (array — accepts up to 4 JPG, PNG, or WebP images, up to 10 MB each; using 2–3 clear photos of leaves, flowers, and the whole plant can improve identification quality. Accuracy is not guaranteed.)
 
-Optional text fields: `plant_name`, `latitude`, `longitude`, `datetime`
+Optional fields: `plant_hint` (up to 80 characters; used only to return matching reference information, not to influence or confirm the AI result), `latitude`, `longitude`
 
-Returns the detected `plant_name`, `scientific_name`, `confidence`, `confidence_message`, `provider`, and top matches from Plant.id when configured.
+Returns the suggested `plant_name`, `scientific_name`, `confidence`, `identification_status`, `confidence_message`, `provider`, and top matches from Plant.id when configured. Matches for GreenMitra reference plants include educational traditional-use and care information. A supplied known `plant_hint` also returns a reference profile and its score among the provider's top matches, if present. Low-confidence results are unconfirmed suggestions; traditional-use information is not medical advice.
 
 New endpoints:
 

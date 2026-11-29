@@ -36,39 +36,6 @@ def preprocess_image(image_path):
     return np.expand_dims(image, axis=0)
 
 
-def demo_verify_image(image_path):
-    labels = ['Tulsi', 'Ashwagandha', 'Neem', 'Amla', 'Brahmi']
-    filename = os.path.basename(image_path).lower()
-
-    for label in labels:
-        if label.lower() in filename:
-            raw_scores = [round(0.95 if label == l else 0.01, 2) for l in labels]
-            return label, 95.0, raw_scores
-
-    image = cv2.imread(image_path)
-    if image is None:
-        return 'Unknown', 0.0, []
-
-    avg_color = image.mean(axis=(0, 1))
-    blue, green, red = avg_color
-
-    if green >= red and green >= blue:
-        species = 'Tulsi' if red >= blue else 'Neem'
-    elif red >= green and red >= blue:
-        species = 'Amla' if green >= blue else 'Ashwagandha'
-    else:
-        species = 'Brahmi'
-
-    raw_scores = []
-    for label in labels:
-        if label == species:
-            raw_scores.append(0.72)
-        else:
-            raw_scores.append(round(0.28 / (len(labels) - 1), 2))
-
-    return species, round(raw_scores[labels.index(species)] * 100, 2), raw_scores
-
-
 @app.route('/verify', methods=['POST'])
 def verify_species():
     if 'image' not in request.files:
@@ -85,15 +52,10 @@ def verify_species():
         file.save(filepath)
 
         if model is None:
-            species, confidence, raw_scores = demo_verify_image(filepath)
             return jsonify({
-                'species': species,
-                'confidence': confidence,
-                'message': 'No trained model found; using demo verification mode.',
-                'model_available': False,
-                'demo_mode': True,
-                'raw_scores': raw_scores
-            })
+                'error': 'No trained plant classification model is configured.',
+                'model_available': False
+            }), 503
 
         processed = preprocess_image(filepath)
         predictions = model.predict(processed)

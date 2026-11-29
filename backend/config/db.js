@@ -148,6 +148,7 @@ const initializeDatabase = async () => {
         status ENUM('pending', 'processing', 'completed', 'cancelled', 'verified', 'approved', 'dispatched', 'delivered') DEFAULT 'pending',
         qr_code VARCHAR(500) NULL,
         placed_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
         updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
         FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
         FOREIGN KEY (plant_id) REFERENCES plants(id) ON DELETE CASCADE,

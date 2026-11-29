@@ -1,6 +1,6 @@
 console.log("✅ AUTH JS LOADED");
 
-const API_BASE = "http://localhost:5000/api";
+const API_BASE = "/api";
 const LOGGED_OUT_KEY = "greenmitra:loggedOut";
 
 const getHomeUrl = () => new URL("../index.html", window.location.href).href;

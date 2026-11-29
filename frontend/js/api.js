@@ -1,4 +1,4 @@
-const BASE_URL = "http://localhost:5000/api";
+const BASE_URL = "/api";
 
 export const API = {
   login: `${BASE_URL}/auth/login`,

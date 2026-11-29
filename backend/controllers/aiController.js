@@ -2,7 +2,7 @@ const fs = require("fs");
 const multer = require("multer");
 const path = require("path");
 const db = require("../config/db");
-const { verifyPlantImage } = require("../services/aiServiceClient");
+const { verifyPlantImage, getKnownPlantInfo } = require("../services/aiServiceClient");
 const asyncHandler = require("../utils/asyncHandler");
 const { sendSuccess, sendError } = require("../utils/response");
 
@@ -21,8 +21,13 @@ const upload = multer({
   storage,
   limits: { fileSize: 10 * 1024 * 1024 },
   fileFilter: (req, file, cb) => {
-    const allowed = [".png", ".jpg", ".jpeg", ".webp", ".avif"];
-    cb(null, allowed.includes(path.extname(file.originalname).toLowerCase()));
+    const allowed = [".png", ".jpg", ".jpeg", ".webp"];
+    if (!allowed.includes(path.extname(file.originalname).toLowerCase())) {
+      const error = new Error("Please upload a JPG, PNG, or WebP image.");
+      error.status = 400;
+      return cb(error);
+    }
+    cb(null, true);
   },
 });
 
@@ -40,15 +45,30 @@ const imageEndpoint = (handler) => [
 ];
 
 exports.verifyPlant = imageEndpoint(async (req, res, files) => {
-  const originalNameHint = path.parse(files[0].originalname || "").name;
-  const plantHint = req.body.plant_name || req.body.plantName || req.body.name || originalNameHint || "";
   const location = {
     latitude: req.body.latitude || null,
     longitude: req.body.longitude || null,
-    datetime: req.body.datetime || null,
   };
-  const result = await verifyPlantImage(files.map((file) => file.path), plantHint, location);
-  return sendSuccess(res, "AI verification completed", result);
+  try {
+    const result = await verifyPlantImage(files.map((file) => file.path), location);
+    const plantHint = String(req.body.plant_hint || "").trim().slice(0, 80);
+    const hintProfile = getKnownPlantInfo(plantHint);
+    const hintMatch = hintProfile && (result.raw_scores || []).find((candidate) => (
+      candidate.plant_name === hintProfile.plant_name
+      || candidate.scientific_name === hintProfile.scientific_name
+    ));
+    return sendSuccess(res, "AI verification completed", {
+      ...result,
+      plant_hint: plantHint || null,
+      hint_profile: hintProfile,
+      hint_match_confidence: hintMatch?.confidence ?? null,
+    });
+  } catch (error) {
+    // Always return a proper error response, never throw
+    const status = error.status || 503;
+    const message = error.message || "Image recognition is unavailable";
+    return sendError(res, message, status);
+  }
 });
 
 exports.detectDisease = imageEndpoint(async (req, res, files) => {
@@ -62,19 +82,25 @@ exports.detectDisease = imageEndpoint(async (req, res, files) => {
 });
 
 exports.identifyPlant = imageEndpoint(async (req, res, files) => {
-  const originalNameHint = path.parse(files[0].originalname || "").name;
-  const result = await verifyPlantImage(files.map((file) => file.path), originalNameHint).catch(() => null);
-  return sendSuccess(res, "Plant identification completed", {
-    plant_name: result?.plant_name || result?.species || "Medicinal plant",
-    scientific_name: result?.scientific_name || "Unknown",
-    confidence: result?.confidence || 0.72,
-    family: result?.family || null,
-    provider: result?.provider || (result?.demo_mode ? "Built-in fallback" : "AI verifier"),
-    medicinal_uses: result?.medicinal_uses || "Use information unavailable.",
-    care_instructions: result?.care_instructions || "Care information unavailable.",
-    raw_scores: result?.raw_scores || [],
-    image_url: `uploads/ai/${files[0].filename}`,
-  });
+  try {
+    const result = await verifyPlantImage(files.map((file) => file.path));
+    return sendSuccess(res, "Plant identification completed", {
+      plant_name: result?.plant_name || result?.species || "Medicinal plant",
+      scientific_name: result?.scientific_name || "Unknown",
+      confidence: result?.confidence ?? null,
+      family: result?.family || null,
+      provider: result?.provider || "AI verifier",
+      medicinal_uses: result?.medicinal_uses || "Use information unavailable.",
+      care_instructions: result?.care_instructions || "Care information unavailable.",
+      raw_scores: result?.raw_scores || [],
+      image_url: `uploads/ai/${files[0].filename}`,
+    });
+  } catch (error) {
+    // Always return a proper error response, never throw
+    const status = error.status || 503;
+    const message = error.message || "Image recognition is unavailable";
+    return sendError(res, message, status);
+  }
 });
 
 exports.recommendPlants = asyncHandler(async (req, res) => {

@@ -8,7 +8,7 @@ const plantList = document.getElementById("plantList");
 const filterButtons = document.querySelectorAll(".filter-btn");
 let currentFilter = "pending";
 
-const API_BASE = "http://localhost:5000/api";
+const API_BASE = "/api";
 
 const statusBadge = (status) => {
   const cls = `status-badge status-${status}`;

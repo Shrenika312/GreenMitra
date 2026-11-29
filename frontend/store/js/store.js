@@ -1,7 +1,7 @@
 /**
  * GreenMitra Plant Store — shared API + Socket.IO helper.
  */
-export const API_BASE = "http://localhost:5000/api";
+export const API_BASE = "/api";
 
 export const getToken = () => localStorage.getItem("token");
 export const getUserRole = () => localStorage.getItem("userRole") || "guest";

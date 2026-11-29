@@ -205,6 +205,7 @@ const loadMyPlants = async () => {
             <th>Stock</th>
             <th>Seeds</th>
             <th>Status</th>
+            <th>Inventory</th>
           </tr>
         </thead>
 
@@ -276,6 +277,29 @@ const loadMyPlants = async () => {
                   <td>
                     ${statusBadge(plant.status)}
                   </td>
+
+                  <td>
+                    <div class="d-flex gap-2">
+                      <input
+                        type="number"
+                        min="0"
+                        step="1"
+                        class="form-control form-control-sm"
+                        value="${escapeHtml(plant.stock_quantity ?? 0)}"
+                        data-stock-input
+                        aria-label="Stock quantity for ${escapeHtml(
+                          plant.name || plant.plant_name
+                        )}"
+                        style="width: 90px;"
+                      >
+                      <button
+                        type="button"
+                        class="btn btn-sm btn-outline-success"
+                        data-update-stock
+                        data-plant-id="${escapeHtml(plant.id)}"
+                      >Update</button>
+                    </div>
+                  </td>
                 </tr>
               `
             )
@@ -293,6 +317,63 @@ const loadMyPlants = async () => {
     `;
   }
 };
+
+document.getElementById("myPlants")?.addEventListener("click", async (event) => {
+  const button = event.target.closest("[data-update-stock]");
+  if (!button) return;
+
+  const row = button.closest("tr");
+  const input = row?.querySelector("[data-stock-input]");
+  const rawStock = input?.value.trim();
+  const plantId = button.dataset.plantId;
+  const stockQuantity = Number(rawStock);
+
+  if (
+    !rawStock ||
+    !/^\d+$/.test(rawStock) ||
+    !Number.isSafeInteger(stockQuantity)
+  ) {
+    alert("Enter a whole-number stock quantity of 0 or more.");
+    input?.focus();
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = "Saving...";
+
+  try {
+    const res = await fetch(`${API.plants}/${encodeURIComponent(plantId)}`, {
+      method: "PUT",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({
+        stock_quantity: stockQuantity,
+      }),
+    });
+
+    const payload = await res.json();
+    const data = payload.data || payload;
+
+    if (!res.ok) {
+      throw new Error(data.message || "Failed to update stock.");
+    }
+
+    alert(
+      stockQuantity > 0
+        ? "Stock updated. If this plant is approved, it will be available in Plant to Order."
+        : "Stock updated to 0. This plant will not be available to order until stock is added."
+    );
+    await loadMyPlants();
+  } catch (err) {
+    console.error("Stock update error:", err);
+    alert(err.message || "Failed to update stock.");
+  } finally {
+    button.disabled = false;
+    button.textContent = "Update";
+  }
+});
 
 /* =========================================================
    VENDOR ORDERS

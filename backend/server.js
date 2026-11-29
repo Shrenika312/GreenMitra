@@ -1,10 +1,10 @@
 const fs = require("fs");
 const path = require("path");
-require("dotenv").config({ path: path.join(__dirname, ".env") });
 const express = require("express");
 const cors = require("cors");
 const http = require("http");
 
+require("dotenv").config({ path: path.join(__dirname, ".env") });
 require("./config/db");
 const { sendError } = require("./utils/response");
 
